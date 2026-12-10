@@ -18,30 +18,32 @@
 
       <main>
         <section class="intro" aria-labelledby="page-title">
-          <h1 id="page-title">Artigos</h1>
-          <p>Consulte os artigos disponíveis. Pessoas com permissão de administração também podem publicar e excluir artigos.</p>
+          <h1 id="page-title">Eventos</h1>
+          <p>Consulte os eventos disponíveis.</p>
         </section>
 
         <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
 
         <section aria-labelledby="list-title">
           <div class="section-header">
-            <h2 id="list-title">Lista de artigos</h2>
+            <h2 id="list-title">Lista de eventos</h2>
             <span id="count" aria-label="Quantidade de artigos">—</span>
           </div>
           <div id="articles" class="article-list"></div>
         </section>
 
         <section id="editor" class="editor" hidden aria-labelledby="editor-title">
-          <h2 id="editor-title">Novo artigo</h2>
-          <p>Preencha os campos e publique um artigo na lista.</p>
+          <h2 id="editor-title">Novo evento</h2>
+          <p>Preencha os campos e salve um evento.</p>
           <form id="article-form">
             <label for="title">Título</label>
             <input id="title" name="titulos" maxlength="255" required />
             <label for="description">Descrição</label>
             <textarea id="description" name="descricao" maxlength="3000" rows="4" required></textarea>
-            <label for="priority">Prioridade (0 a 10)</label>
-            <input id="priority" name="prioridade" type="number" min="0" max="10" value="5" required />
+            <label for="description">local</label>
+            <input id="priority" name="local" maxlength="255" required />
+            <label for="description"> Data</label>
+            <Data></Data>
             <button type="submit">Publicar</button>
           </form>
         </section>
