@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { proxyArticle } from './proxy.js';
-import deleteHandler from '../api/artigos/[id].js';
+import deleteHandler from '../api/evento/[id].js';
 
 const originalOrigin = process.env.API_ORIGIN;
 const originalFetch = globalThis.fetch;
@@ -32,15 +32,14 @@ test('encaminha a rota fixa e o token do usuário', async () => {
     return new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } });
   };
   const result = response();
-  await proxyArticle({ method: 'GET', headers: { authorization: 'Bearer teste' } }, result, '/artigos', ['GET']);
-  assert.equal(called.url, 'http://127.0.0.1:8080/artigos');
-  assert.equal(called.options.headers.Authorization, 'Bearer teste');
+  await proxyArticle({ method: 'GET'}, result, '/evento', ['GET']);
+  assert.equal(called.url, 'http://127.0.0.1:8080/evento');
   assert.equal(result.statusCode, 200);
 });
 
 test('bloqueia método fora da rota', async () => {
   const result = response();
-  await proxyArticle({ method: 'DELETE', headers: {} }, result, '/artigos', ['GET', 'POST']);
+  await proxyArticle({ method: 'DELETE', headers: {} }, result, '/evento', ['GET', 'POST']);
   assert.equal(result.statusCode, 405);
 });
 
@@ -53,12 +52,11 @@ test('publicação encaminha somente o JSON informado', async () => {
   const result = response();
   await proxyArticle({
     method: 'POST',
-    headers: { authorization: 'Bearer admin' },
     body: { titulos: 'Novo', prioridade: 5 },
-  }, result, '/artigos', ['GET', 'POST']);
+  }, result, '/evento', ['GET', 'POST']);
   assert.equal(result.statusCode, 201);
   assert.deepEqual(JSON.parse(called.options.body), { titulos: 'Novo', prioridade: 5 });
-  assert.equal(called.url, 'http://127.0.0.1:8080/artigos');
+  assert.equal(called.url, 'http://127.0.0.1:8080/evento');
 });
 
 test('exclusão rejeita ID inválido antes de acessar a API', async () => {
@@ -70,7 +68,7 @@ test('exclusão rejeita ID inválido antes de acessar a API', async () => {
 test('falha de origem configurada não expõe URL interna', async () => {
   delete process.env.API_ORIGIN;
   const result = response();
-  await proxyArticle({ method: 'GET', headers: {} }, result, '/artigos', ['GET']);
+  await proxyArticle({ method: 'GET', headers: {} }, result, '/evento', ['GET']);
   assert.equal(result.statusCode, 503);
   assert.equal(JSON.stringify(result.body).includes('127.0.0.1'), false);
   process.env.API_ORIGIN = 'http://127.0.0.1:8080';

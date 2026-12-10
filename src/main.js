@@ -20,7 +20,7 @@ const ui = {
 
 let auth;
 let token;
-let permissions = [];
+
 
 function notice(message, error = false) {
   ui.notice.textContent = message;
@@ -28,22 +28,13 @@ function notice(message, error = false) {
   ui.notice.hidden = !message;
 }
 
-function tokenPermissions(value) {
-  try {
-    const part = value.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(atob(part)).permissions ?? [];
-  } catch {
-    return [];
-  }
-}
 
-function can(permission) {
-  return permissions.includes(permission);
-}
+
+
 
 async function api(path, options = {}) {
-  // A Vercel encaminha /api/artigos à API Java; no Vite local, o proxy faz o mesmo.
-  const response = await fetch(`/api/artigos${path}`, {
+  // A Vercel encaminha /api/eventos à API Java; no Vite local, o proxy faz o mesmo.
+  const response = await fetch(`/api/eventos${path}`, {
     ...options,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -53,7 +44,7 @@ async function api(path, options = {}) {
   if (!response.ok) {
     if (response.status === 401) throw new Error('Sua sessão expirou. Entre novamente.');
     if (response.status === 403) throw new Error('Sua conta não tem permissão para esta ação.');
-    if (response.status === 503 || response.status === 502) throw new Error('O serviço de artigos está indisponível no momento.');
+    if (response.status === 503 || response.status === 502) throw new Error('O serviço de eventos está indisponível no momento.');
     throw new Error('Não foi possível concluir esta ação.');
   }
   return response.status === 204 ? null : response.json();
@@ -76,7 +67,7 @@ function articleCard(article) {
   card.append(element('p', 'card-description', article.descricao));
   const bottom = element('div', 'card-bottom');
   bottom.append(element('span', '', article.email || 'Autor'));
-  if (can('delete:artigos')) {
+  if (can('delete:eventos')) {
     const remove = element('button', 'delete-button', 'Excluir');
     remove.type = 'button';
     remove.setAttribute('aria-label', `Excluir artigo ${article.titulos}`);
@@ -100,7 +91,7 @@ function articleCard(article) {
 
 async function loadArticles() {
   if (!token) {
-    ui.articles.replaceChildren(element('p', 'empty-state', 'Entre para visualizar os artigos.'));
+    ui.articles.replaceChildren(element('p', 'empty-state', 'Entre para visualizar os eventos.'));
     ui.count.textContent = '—';
     return;
   }
@@ -121,18 +112,18 @@ async function loadArticles() {
 async function renderSession() {
   const loggedIn = Boolean(auth && await auth.isAuthenticated());
   token = undefined;
-  permissions = [];
+ 
   if (loggedIn) {
     token = await auth.getTokenSilently();
     // Esta checagem controla a interface; a autorização real ocorre no backend.
-    permissions = tokenPermissions(token);
+  
     const user = await auth.getUser();
     ui.userName.textContent = user?.name || user?.email || 'Minha conta';
   } else {
     ui.userName.textContent = '';
   }
   ui.authButton.textContent = loggedIn ? 'Sair' : 'Entrar';
-  ui.editor.hidden = !can('create:artigos');
+  ui.editor.hidden = !can('create:eventos');
   await loadArticles();
 }
 
@@ -158,7 +149,7 @@ ui.authButton.addEventListener('click', async () => {
 
 ui.form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (!can('create:artigos')) return;
+  if (!can('create:eventos')) return;
   const submit = ui.form.querySelector('button[type="submit"]');
   submit.disabled = true;
   const data = new FormData(ui.form);

@@ -20,7 +20,7 @@ export async function proxyArticle(request, response, path, allowedMethods) {
   }
 
   const headers = {};
-  if (request.headers.authorization) headers.Authorization = request.headers.authorization;
+  
   let body;
   if (request.method === 'POST') {
     body = JSON.stringify(request.body ?? {});
